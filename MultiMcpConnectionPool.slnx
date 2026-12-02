@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ZohoQuoteMcp.Gateway/ZohoQuoteMcp.Gateway.csproj" />
+  <Project Path="ZohoQuoteMcp.ZohoAdapter/ZohoQuoteMcp.ZohoAdapter.csproj" />
+</Solution>

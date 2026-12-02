@@ -1,0 +1,31 @@
+# Keep the shared PythonLearning workspace out of this repo except for the MCP solution.
+/*
+!/.gitignore
+!/MultiMcpConnectionPool.slnx
+!/README.ZohoQuoteMcp.md
+!/docker-compose.yml
+!/.env.example
+!/ZohoQuoteMcp.Gateway/
+!/ZohoQuoteMcp.ZohoAdapter/
+
+# Local credentials and build/IDE artifacts.
+.env
+.env.*
+!.env.example
+secrets/
+*.pfx
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*-wal
+*-shm
+*-journal
+*.csproj.user
+*.sln.docstates
+.vs/
+**/bin/
+**/obj/
+**/secrets.json

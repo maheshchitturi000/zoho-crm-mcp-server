@@ -1,0 +1,64 @@
+services:
+  mcp-gateway:
+    build:
+      context: .
+      dockerfile: ZohoQuoteMcp.Gateway/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Production
+      AllowedHosts: ${ALLOWED_HOSTS:?Set ALLOWED_HOSTS in .env}
+      ForwardedHeaders__KnownProxies__0: ${REVERSE_PROXY_IP:?Set REVERSE_PROXY_IP in .env}
+      OAuth__Issuer: ${MCP_ISSUER:?Set MCP_ISSUER in .env}
+      OAuth__CertificatePath: /run/secrets/oauth-signing.pfx
+      OAuth__CertificatePassword: ${OAUTH_CERTIFICATE_PASSWORD:?Set OAUTH_CERTIFICATE_PASSWORD in .env}
+      Mcp__ResourceUrl: ${MCP_RESOURCE_URL:?Set MCP_RESOURCE_URL in .env}
+      Mcp__AllowedOrigins__0: ${MCP_ALLOWED_ORIGIN:-https://chatgpt.com}
+      Zoho__ClientId: ${ZOHO_CLIENT_ID:?Set Zoho OAuth client credentials in .env}
+      Zoho__ClientSecret: ${ZOHO_CLIENT_SECRET:?Set Zoho OAuth client credentials in .env}
+      Zoho__RedirectUri: ${ZOHO_REDIRECT_URI:?Set ZOHO_REDIRECT_URI in .env}
+      Zoho__AccountsBaseUrl: ${ZOHO_ACCOUNTS_BASE_URL:-https://accounts.zoho.com}
+      ZohoAdapter__BaseUrl: http://zoho-adapter:8080
+      ServiceAuth__ApiKey: ${SERVICE_API_KEY:?Set SERVICE_API_KEY in .env}
+      Auth__ConnectionString: Data Source=/data/auth.db
+      Auth__DataProtectionKeysPath: /data/keys
+    volumes:
+      - auth-data:/data
+      - ./secrets/oauth-signing.pfx:/run/secrets/oauth-signing.pfx:ro
+    ports:
+      - "${GATEWAY_BIND_ADDRESS:-127.0.0.1}:8080:8080"
+    depends_on:
+      - zoho-adapter
+    networks:
+      - public
+      - internal
+    restart: unless-stopped
+
+  zoho-adapter:
+    build:
+      context: .
+      dockerfile: ZohoQuoteMcp.ZohoAdapter/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Production
+      AllowedHosts: zoho-adapter
+      ServiceAuth__ApiKey: ${SERVICE_API_KEY:?Set SERVICE_API_KEY in .env}
+      DataProtection__KeysPath: /data/keys
+      DataProtection__CertificatePath: /run/secrets/zoho-data-protection.pfx
+      DataProtection__CertificatePassword: ${DATA_PROTECTION_CERTIFICATE_PASSWORD:?Set DATA_PROTECTION_CERTIFICATE_PASSWORD in .env}
+    volumes:
+      - zoho-data:/data
+      - ./secrets/zoho-data-protection.pfx:/run/secrets/zoho-data-protection.pfx:ro
+    expose:
+      - "8080"
+    networks:
+      - internal
+    restart: unless-stopped
+
+networks:
+  public: {}
+  internal:
+    internal: true
+
+volumes:
+  auth-data: {}
+  zoho-data: {}
