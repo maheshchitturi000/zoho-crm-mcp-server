@@ -1,6 +1,6 @@
 # Zoho CRM MCP Server
 
-A .NET 10 learning project that lets an MCP-compatible AI client search and read selected records in a user's Zoho CRM account. It demonstrates how an MCP server can expose business APIs as tools while using OAuth to connect each user to their own Zoho account.
+A .NET 10 project that lets an MCP-compatible AI client search and read selected records in a user's Zoho CRM account. It demonstrates how an MCP server can expose business APIs as tools while using OAuth to connect each user to their own Zoho account.
 
 The service is read-only: it can search products, accounts, and quotes and retrieve selected record details. It does not create, edit, or delete CRM records.
 
