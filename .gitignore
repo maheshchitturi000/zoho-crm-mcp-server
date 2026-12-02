@@ -2,7 +2,7 @@
 /*
 !/.gitignore
 !/MultiMcpConnectionPool.slnx
-!/README.ZohoQuoteMcp.md
+!/README.md
 !/docker-compose.yml
 !/.env.example
 !/ZohoQuoteMcp.Gateway/
