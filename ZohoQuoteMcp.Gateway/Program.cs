@@ -35,11 +35,57 @@ var resource = AuthenticationEndpoints.RequiredSetting(builder.Configuration, "M
 if (!Uri.TryCreate(resource, UriKind.Absolute, out var resourceUri) || resourceUri.Scheme != Uri.UriSchemeHttps && !builder.Environment.IsDevelopment())
     throw new InvalidOperationException("Mcp:ResourceUrl must be an absolute HTTPS URL outside Development.");
 X509Certificate2? oauthCertificate = null;
-var oauthCertificatePath = builder.Configuration["OAuth:CertificatePath"];
+
+var oauthCertificatePath =
+    builder.Configuration["OAuth:CertificatePath"];
+
+var oauthCertificatePassword =
+    builder.Configuration["OAuth:CertificatePassword"];
+
+var oauthCertificateBase64 =
+    builder.Configuration["OAuth:CertificateBase64"];
+
+// Re-create PFX file from Base64 environment variable
+if (!string.IsNullOrWhiteSpace(oauthCertificateBase64))
+{
+    if (string.IsNullOrWhiteSpace(oauthCertificatePath))
+        throw new InvalidOperationException(
+            "OAuth:CertificatePath is required.");
+
+    var certificateBytes =
+        Convert.FromBase64String(oauthCertificateBase64);
+
+    var directory = Path.GetDirectoryName(oauthCertificatePath);
+
+    if (!string.IsNullOrWhiteSpace(directory))
+        Directory.CreateDirectory(directory);
+
+    File.WriteAllBytes(oauthCertificatePath, certificateBytes);
+}
+
+// Load certificate
 if (!string.IsNullOrWhiteSpace(oauthCertificatePath))
-    oauthCertificate = X509CertificateLoader.LoadPkcs12FromFile(oauthCertificatePath, builder.Configuration["OAuth:CertificatePassword"], X509KeyStorageFlags.EphemeralKeySet);
+{
+    if (string.IsNullOrWhiteSpace(oauthCertificatePassword))
+        throw new InvalidOperationException(
+            "OAuth:CertificatePassword is required.");
+
+    if (!File.Exists(oauthCertificatePath))
+        throw new FileNotFoundException(
+            "OAuth certificate file not found.",
+            oauthCertificatePath);
+
+    oauthCertificate =
+        X509CertificateLoader.LoadPkcs12FromFile(
+            oauthCertificatePath,
+            oauthCertificatePassword,
+            X509KeyStorageFlags.EphemeralKeySet);
+}
 else if (!builder.Environment.IsDevelopment())
-    throw new InvalidOperationException("Production requires OAuth:CertificatePath and OAuth:CertificatePassword.");
+{
+    throw new InvalidOperationException(
+        "Production requires OAuth:CertificatePath and OAuth:CertificatePassword.");
+}
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
